@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bird Flight</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="view"></canvas>
@@ -90,7 +90,7 @@
       try {
         window.THREE = three;
         window.Game = {};
-        for (const f of FILES) await loadScript(`js/${f}.js`);
+        for (const f of FILES) await loadScript(`${f}.js`);
         Game.start();
       } catch (e) {
         console.error(e);
