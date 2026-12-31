@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bird Flight</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud" hidden>
+    <svg id="stick" viewBox="-60 -60 120 120" aria-hidden="true">
+      <circle id="rim" r="50"/>
+      <circle class="easy" r="42"/>
+      <circle class="middle" r="3.5"/>
+      <circle id="dot" r="2.6"/>
+    </svg>
+    <div id="dial">
+      <svg viewBox="-60 -60 120 120" aria-hidden="true">
+        <path class="track" pathLength="100" d="M-43.3 25A50 50 0 1 1 43.3 25"/>
+        <path id="arc" pathLength="100" d="M-43.3 25A50 50 0 1 1 43.3 25"/>
+        <g id="cruise"><path d="M0 -57L-4 -64H4Z"/></g>
+      </svg>
+      <div class="number"><b id="speed">0</b><span>km/h</span></div>
+      <div id="cruiseText"></div>
+      <div class="height"><b id="altitude">0</b> m up</div>
+    </div>
+    <div id="rings"><b id="ringTotal">0</b><span id="ringText"></span></div>
+    <div id="chain"><b id="chainWord"></b><i id="chainCount"></i><span id="chainFar"></span></div>
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div id="tip"></div>
+  </div>
+
+  <main id="menu">
+    <div class="sheet">
+      <h1 id="title">Bird Flight</h1>
+      <p id="message">Getting the landscape ready…</p>
+      <button id="play" hidden>Start flying</button>
+      <div id="quality" role="group" aria-label="Picture quality">
+        <span>Picture quality</span>
+        <button data-quality="low">Low</button><button data-quality="medium">Medium</button><button data-quality="high">High</button><button data-quality="ultra">Ultra</button>
+      </div>
+      <dl>
+        <dt>Trackpad or mouse</dt><dd>Steer. Push to the edge of the ring for rolls and loops. Click to level out</dd>
+        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>Steer with keys. Tap twice and hold for rolls and loops</dd>
+        <dt>Scroll, or <kbd>E</kbd> <kbd>Q</kbd></dt><dd>Fly faster or slower</dd>
+        <dt><kbd>W</kbd> or <kbd>Space</kbd></dt><dd>Flap for speed and height</dd>
+        <dt><kbd>Shift</kbd></dt><dd>Tuck wings: a burst of speed. Push down for a spinning dive-bomb, then let go to snap out of it</dd>
+        <dt><kbd>S</kbd></dt><dd>Brake, and stop when on the ground. With a hard pull: cobra flip</dd>
+        <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>Rudder: nudge the nose left or right</dd>
+        <dt><kbd>R</kbd></dt><dd>Shake wet feathers dry (or wiggle left and right quickly)</dd>
+        <dt><kbd>F</kbd></dt><dd>Fly to another special place</dd>
+        <dt><kbd>N</kbd></dt><dd>Fly to the city</dd>
+        <dt><kbd>T</kbd></dt><dd>Next time of day. Hold it to race through the day. <kbd>Y</kbd> stops the clock</dd>
+        <dt><kbd>C</kbd> <kbd>M</kbd> <kbd>I</kbd> <kbd>G</kbd></dt><dd>Camera distance, sound, swap up and down, picture quality</dd>
+        <dt><kbd>B</kbd></dt><dd>Music on or off</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Pause</dd>
+      </dl>
+    </div>
+  </main>
+
+  <script type="module">
+    // Three.js comes from the internet; the second address is a backup.
+    const VERSION = '0.170.0';
+    const SOURCES = [
+      `https://cdn.jsdelivr.net/npm/three@${VERSION}/build/three.module.min.js`,
+      `https://unpkg.com/three@${VERSION}/build/three.module.min.js`,
+    ];
+    // Order matters: each file may use the ones before it.
+    const FILES = ['config', 'spring', 'textures', 'daytime', 'sky', 'terrain', 'city', 'traffic', 'people', 'roads', 'rivers', 'landmarks', 'villages', 'waterfalls', 'water', 'trees', 'meadow', 'bird', 'controls', 'flight', 'camera',
+      'effects', 'challenges', 'citymap', 'audio', 'birdsong', 'music', 'post', 'main'];
+
+    const message = document.getElementById('message');
+    const loadScript = (src) => new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load ' + src));
+      document.body.append(s);
+    });
+
+    let three = null;
+    for (const url of SOURCES) {
+      try { three = await import(url); break; } catch (e) { console.warn('Failed:', url, e); }
+    }
+    if (!three) {
+      message.textContent = 'Could not download Three.js. Check your internet connection, then press F5.';
+    } else {
+      try {
+        window.THREE = three;
+        window.Game = {};
+        for (const f of FILES) await loadScript(`js/${f}.js`);
+        Game.start();
+      } catch (e) {
+        console.error(e);
+        message.textContent = 'The game could not start: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>

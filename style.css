@@ -1,0 +1,163 @@
+:root {
+  --cream: #fff3e2;
+  --dusk: #33283f;
+  --sun: #ffb65c;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #c79a94;
+  color: var(--cream);
+  font: 17px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body.flying { cursor: none; }
+
+/* ---------- start / pause screen ---------- */
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  overflow: auto;
+  padding: clamp(16px, 5vw, 72px);
+}
+.sheet {
+  margin: auto 0;
+  width: min(520px, 100%);
+  padding: 30px 32px;
+  border-radius: 18px;
+  background: rgb(51 40 63 / 0.82);
+}
+h1 {
+  margin: 0;
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+#message { margin: 10px 0 20px; }
+button {
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--dusk);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #ffc987; }
+button:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+
+#quality { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 18px; font-size: 15px; }
+#quality span { margin-right: 6px; }
+#quality button { padding: 5px 14px; background: rgb(255 243 226 / 0.14); color: var(--cream); font-weight: 500; }
+#quality button:hover { background: rgb(255 243 226 / 0.26); }
+#quality button[aria-pressed="true"] { background: var(--sun); color: var(--dusk); }
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 26px 0 0;
+  font-size: 15px;
+}
+dt { white-space: nowrap; }
+dd { margin: 0; }
+kbd {
+  padding: 1px 7px;
+  border: 1px solid rgb(255 243 226 / 0.5);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 13px;
+}
+
+/* ---------- in-flight display ---------- */
+#hud { pointer-events: none; text-shadow: 0 1px 5px rgb(51 40 63 / 0.75); }
+#tip {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  max-width: 46vw;
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+#tip.show { opacity: 1; }
+#stick {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.2;
+}
+#stick circle { fill: none; stroke: var(--cream); stroke-width: 0.5; }
+#stick .easy { stroke-dasharray: 0.6 2.4; opacity: 0.6; }
+#stick .middle { opacity: 0.7; }
+#stick #rim { stroke: var(--sun); stroke-width: 0.8; }
+#stick #dot { fill: var(--cream); stroke: none; }
+
+#dial {
+  --rush: 0;
+  position: fixed;
+  left: 26px;
+  bottom: 14px;
+  width: 148px;
+  height: 148px;
+  text-align: center;
+}
+#dial svg { position: absolute; inset: 0; overflow: visible; }
+#dial path { fill: none; stroke-linecap: round; }
+#dial .track { stroke: rgb(255 243 226 / 0.28); stroke-width: 3; }
+#dial #arc {
+  stroke: color-mix(in srgb, var(--cream), var(--sun) calc(35% + var(--rush) * 65%));
+  stroke-width: calc(4px + var(--rush) * 5px);
+  filter: drop-shadow(0 0 calc(1px + var(--rush) * 7px) rgb(255 182 92 / 0.9));
+}
+#dial #cruise path { fill: var(--sun); }
+#dial .number { position: absolute; inset: 42px 0 auto; line-height: 1; }
+#dial .number b { display: block; font-size: 38px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#dial .number span { font-size: 13px; }
+#cruiseText { position: absolute; inset: 100px 0 auto; font-size: 13px; color: var(--sun); transition: opacity 0.4s; font-variant-numeric: tabular-nums; }
+#dial .height { position: absolute; inset: auto 0 2px; font-size: 14px; font-variant-numeric: tabular-nums; }
+#rings {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.5s, transform 0.16s;
+  color: var(--sun);
+}
+#rings.show { opacity: 1; }
+#rings.pop { transform: translateX(-50%) scale(1.18); }
+#rings b { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#rings span { font-size: 15px; color: var(--cream); }
+@media (max-width: 640px) {
+  #tip { max-width: 86vw; }
+}
+
+/* people you hit: a word, how many in a row, and how far they flew */
+#chain { position: fixed; top: 17%; left: 50%; transform: translateX(-50%) rotate(-3deg); text-align: center; opacity: 0; transition: opacity 0.35s; font-style: normal; white-space: nowrap; }
+#chain.show { opacity: 1; transition: none; }
+#chain b { font-size: 46px; font-weight: 800; letter-spacing: -0.02em; color: var(--sun); }
+#chain i { margin-left: 12px; font-size: 46px; font-weight: 800; font-style: normal; }
+#chain span { display: block; font-size: 20px; }
+#chain.pop b, #chain.pop i { display: inline-block; animation: chainPop 0.28s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes chainPop { from { transform: scale(1.7); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #chain.pop b, #chain.pop i { animation: none; } }
+
+/* the city map: only there while you are near the city */
+#map { position: fixed; right: 22px; bottom: 22px; width: 168px; height: 168px; opacity: 0; transition: opacity 0.5s; }
+#map.show { opacity: 0.94; }
